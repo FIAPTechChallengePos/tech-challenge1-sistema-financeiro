@@ -5,9 +5,6 @@ import { useRouter } from "next/router";
 
 const ROUTES_TO_PREFETCH = ["/", "/login", "/transactions", "/panel"];
 
-/**
- * Preloads main route chunks when the app is idle to speed up navigation.
- */
 export function PreloadRoutes() {
   const router = useRouter();
 

@@ -4,6 +4,8 @@ import type { User, AuthSession } from "../../domain/entities/user.entity";
 const DEMO_EMAIL = "usuario@email.com";
 const DEMO_PASSWORD = "senha";
 
+const SESSION_DURATION_MS = 15 * 60 * 1000;
+
 const DEMO_USER: User = {
   id: "1",
   email: DEMO_EMAIL,
@@ -26,7 +28,7 @@ export class MockAuthService implements IAuthService {
       return null;
     }
     const token = generateToken();
-    const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+    const expiresAt = Date.now() + SESSION_DURATION_MS;
     return { user: DEMO_USER, token, expiresAt };
   }
 

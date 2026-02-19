@@ -107,7 +107,7 @@ export default function LoginPage() {
             />
           </form>
           <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">
-            Demo: usuario@email.com / senha
+            Credenciais de teste: usuario@email.com / senha
           </p>
         </div>
       </div>

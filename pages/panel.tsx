@@ -13,14 +13,24 @@ export default function PanelPage() {
     <Layout>
       <section className="h-full w-full bg-gray-100 flex flex-col mt-0 xl:mt-0 overflow-x-hidden">
        {/*Desktop*/}
-         <div className="w-[100%] flex gap-5 pt-6 pl-8 pb-6 font-bold items-center">
+         <div className="w-full flex flex-wrap gap-4 sm:gap-5 pt-6 pl-4 pr-4 sm:pl-8 sm:pr-8 pb-6 font-bold items-center">
            <Link className="text-black hover:text-green-500 hover:border-b-2 hover:border-green-500" href={routes.cadastro}>Início</Link>
            <Link className="text-black hover:text-green-500 hover:border-b-2 hover:border-green-500" href={routes.transacoes}>Transações</Link>
            {user && (
-             <span className="ml-auto text-sm font-normal text-gray-600 dark:text-gray-400">
-               {user.name}
-               <button type="button" onClick={logout} className="ml-2 text-red-600 hover:underline">Sair</button>
-             </span>
+             <div className="ml-auto flex items-center gap-3 flex-wrap">
+               <span className="text-sm font-normal text-gray-700 dark:text-gray-300" title={user.email}>
+                 {user.name}
+               </span>
+               <span className="hidden sm:inline text-gray-300 dark:text-gray-600" aria-hidden="true">|</span>
+               <button
+                 type="button"
+                 onClick={logout}
+                 className="text-sm font-semibold text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:underline focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 rounded px-2 py-1"
+                 aria-label="Sair da sessão"
+               >
+                 Sair
+               </button>
+             </div>
            )}
         </div>
         <div className="bg-sky-200 dark:bg-blue-violet-50 flex flex-grow">
