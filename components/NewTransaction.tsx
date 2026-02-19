@@ -158,8 +158,10 @@ export function NewTransaction({ onAddTransaction: onAddTransactionProp }: NewTr
         <div className="w-full md:w-1/2 pl-4 mt-[20px] flex justify-center">
           <Image
             src="/banner2.svg"
-            sizes="( max-width: 768px ) 100vw, 50vw"
             alt="Ilustração de Transação"
+            width={400}
+            height={300}
+            sizes="(max-width: 768px) 100vw, 50vw"
             className="max-w-full h-auto"
           />
         </div>

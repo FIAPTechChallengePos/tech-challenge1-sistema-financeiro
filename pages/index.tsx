@@ -1,10 +1,12 @@
 import { GetStaticProps } from 'next';
 import Head from 'next/head';
+import Link from 'next/link';
 import { LazyLayout as Layout } from '../components/lazy';
 import { ThemeToggle, AccessibilitySettings } from '../components/ThemeToggle';
 import { LazyDashboard as Dashboard } from '../components/lazy';
 import { LazyTransactionForm as TransactionForm } from '../components/lazy';
 import { LazyTransactionList as TransactionList } from '../components/lazy';
+import routes from '../lib/routes';
 
 interface HomePageProps {
   transactions: any[];  
@@ -96,6 +98,9 @@ export default function HomePage({ transactions, categories, lastUpdated }: Home
                 </h1>
               </div>
               <div className="flex items-center space-x-4">
+                <Link href={routes.login} className="text-sky-600 hover:text-sky-700 dark:text-sky-400 font-medium">
+                  Entrar
+                </Link>
                 <ThemeToggle />
                 <AccessibilitySettings className="hidden md:block" />
               </div>
