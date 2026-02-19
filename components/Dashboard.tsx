@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BaseLayoutProps } from "../src/types/components";
 import { useTransactionsContext } from "../src/modules/transactions";
+import { useAuth } from "../src/presentation/providers/AuthProvider";
 import { formatBRL } from "../utils/brl";
 
 interface DashboardProps extends BaseLayoutProps {
@@ -19,7 +20,9 @@ export function Dashboard({
   ...props
 }: DashboardProps) {
   const { balance: balanceValue, stats, loading: isLoading, error: errorMessage, refresh } = useTransactionsContext();
-  const [userName, setUserName] = useState("Usuário");
+  const { user } = useAuth();
+  const userName = user?.name ?? "Usuário";
+
   const [currentDate, setCurrentDate] = useState("");
   const [currentMonthName, setCurrentMonthName] = useState("");
   const [accountType] = useState("Conta Corrente");
@@ -28,10 +31,6 @@ export function Dashboard({
   const balance = formatBRL(balanceValue);
   const totalEntries = stats ? formatBRL(stats.totalCredit + stats.totalLoan) : "R$ 0,00";
   const totalExits = stats ? formatBRL(stats.totalDebit) : "R$ 0,00";
-
-  useEffect(() => {
-    setUserName("Carina");
-  }, []);
 
   useEffect(() => {
     // Data atual
