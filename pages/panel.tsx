@@ -34,7 +34,8 @@ export default function PanelPage() {
                     showAllTransactions={false}
                     customTitle="Transações"
                     showLastTransactionsSubtitle={true}
-                    swapColumns={false} transactions={[]}                  />
+                    swapColumns={false}
+                  />
                 </div>
               </div>
             </div>

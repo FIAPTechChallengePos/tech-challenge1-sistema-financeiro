@@ -1,21 +1,11 @@
 import React, { useMemo, useState } from "react";
 import { Button } from "./Button";
 import { useRouter } from "next/router";
-// import { Text } from "./Text";
-// import { IconDollar, IconArrowDownLeft, IconArrowPencil, IconBin, IconArrowRight } from "./icons";
-// import { DeleteModal } from "./modal/DeleteModal";
-// import { EditModal } from "./modal/EditModal";
-
-type Transaction = {
-  id: string;
-  type: string;
-  amount: number;
-  description: string;
-  date: string | Date;
-};
+import { useTransactionsContext } from "../src/modules/transactions";
+import type { Transaction } from "../src/domain/entities/transaction.entity";
 
 interface StatementProps {
-  transactions: Transaction[];
+  transactions?: Transaction[];
   showDetails?: boolean;
   showAllTransactions?: boolean;
   customTitle?: string;
@@ -25,15 +15,18 @@ interface StatementProps {
 }
 
 export function Statement({
-  transactions = [],
+  transactions: transactionsProp,
   showDetails = true,
   showAllTransactions = false,
   customTitle = "Transações",
   showLastTransactionsSubtitle = false,
   swapColumns = false,
-  isLoading = false,
+  isLoading: isLoadingProp = false,
 }: StatementProps) {
-  // Estado para modais e alertas
+  const ctx = useTransactionsContext();
+  const transactions = transactionsProp ?? ctx.filteredTransactions;
+  const isLoading = isLoadingProp ?? ctx.loading;
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [transactionToDelete, setTransactionToDelete] = useState<string | null>(null);
   const [showAlert, setShowAlert] = useState(false);
@@ -67,12 +60,15 @@ export function Statement({
     setTransactionToDelete(id);
     setIsModalOpen(true);
   }
-  function onConfirmDelete() {
-    setIsModalOpen(false);
-    setTransactionToDelete(null);
-    setShowAlert(true);
-    setAlertMessage("Transação deletada com sucesso!");
-    setTimeout(() => setShowAlert(false), 2000);
+  async function onConfirmDelete() {
+    if (transactionToDelete) {
+      await ctx.deleteTransaction(transactionToDelete);
+      setIsModalOpen(false);
+      setTransactionToDelete(null);
+      setShowAlert(true);
+      setAlertMessage("Transação deletada com sucesso!");
+      setTimeout(() => setShowAlert(false), 2000);
+    }
   }
   function onCancelDelete() {
     setIsModalOpen(false);
@@ -82,12 +78,15 @@ export function Statement({
     setTransactionToEdit(transaction);
     setIsEditModalOpen(true);
   }
-  function onSaveEdit(updated: Transaction) {
-    setIsEditModalOpen(false);
-    setTransactionToEdit(null);
-    setShowAlert(true);
-    setAlertMessage("Transação atualizada com sucesso!");
-    setTimeout(() => setShowAlert(false), 2000);
+  async function onSaveEdit(updated: Transaction) {
+    if (updated.id) {
+      await ctx.updateTransaction(updated.id, updated);
+      setIsEditModalOpen(false);
+      setTransactionToEdit(null);
+      setShowAlert(true);
+      setAlertMessage("Transação atualizada com sucesso!");
+      setTimeout(() => setShowAlert(false), 2000);
+    }
   }
   function onCancelEdit() {
     setIsEditModalOpen(false);

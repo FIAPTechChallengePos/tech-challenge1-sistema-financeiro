@@ -102,7 +102,6 @@ export default function TransactionsPage({ transactions, categories, lastUpdated
               <div className="lg:col-span-2">
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
                   <TransactionList
-                    transactions={transactions}
                     onTransactionClick={handleTransactionClick}
                     onLoadMore={handleLoadMore}
                     showSearch={true}

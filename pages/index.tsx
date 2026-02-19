@@ -134,14 +134,13 @@ export default function HomePage({ transactions, categories, lastUpdated }: Home
                 {/* Lista de transações */}
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
                   <TransactionList
-                    transactions={transactions}
                     onTransactionClick={handleTransactionClick}
                     onLoadMore={handleLoadMore}
                     showSearch={true}
                     showPagination={true}
                     aria-label="Lista de transações"
                   />
-          </div>
+                </div>
         </div>
       </div>
     </div>

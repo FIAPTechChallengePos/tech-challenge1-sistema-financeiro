@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import { CreateTransactionData } from "../src/types/transaction";
+import type { CreateTransactionData } from "../src/domain/entities/transaction.entity";
 import Image from "next/image";
 import { Button } from "./Button";
-// import { Text } from "./Text";
-// import { Input } from "./Input";
+import { useTransactionsContext } from "../src/modules/transactions";
 
 interface NewTransactionProps {
   onAddTransaction?: (data: CreateTransactionData) => Promise<void>;
@@ -16,7 +15,10 @@ const transactionOptions = [
   { display: "Empréstimo/Financiamento", value: "emprestimo" },
 ];
 
-export function NewTransaction( {onAddTransaction}: NewTransactionProps) {
+export function NewTransaction({ onAddTransaction: onAddTransactionProp }: NewTransactionProps) {
+  const ctx = useTransactionsContext();
+  const onAddTransaction = onAddTransactionProp ?? ctx.addTransaction;
+
   const [type, setType] = useState<TransactionType>("credito");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
