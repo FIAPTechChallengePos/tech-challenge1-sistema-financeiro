@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { BaseLayoutProps } from "../src/types/components";
+import { useTransactionsContext } from "../src/modules/transactions";
+import { useAuth } from "../src/presentation/providers/AuthProvider";
+import { formatBRL } from "../utils/brl";
 
 interface DashboardProps extends BaseLayoutProps {
   onToggleBalance?: () => void;
@@ -16,29 +19,20 @@ export function Dashboard({
   tabIndex,
   ...props
 }: DashboardProps) {
-  // Simulação de hooks de usuário e transações
-  const [userName, setUserName] = useState("Usuário");
+  const { balance: balanceValue, stats, loading: isLoading, error: errorMessage, refresh } = useTransactionsContext();
+  const { user } = useAuth();
+  const userName = user?.name ?? "Usuário";
+
   const [currentDate, setCurrentDate] = useState("");
   const [currentMonthName, setCurrentMonthName] = useState("");
-  const [balance, setBalance] = useState("R$ 0,00");
   const [accountType] = useState("Conta Corrente");
-  const [totalEntries, setTotalEntries] = useState("R$ 0,00");
-  const [totalExits, setTotalExits] = useState("R$ 0,00");
   const [showBalance, setShowBalance] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage] = useState("");
+
+  const balance = formatBRL(balanceValue);
+  const totalEntries = stats ? formatBRL(stats.totalCredit + stats.totalLoan) : "R$ 0,00";
+  const totalExits = stats ? formatBRL(stats.totalDebit) : "R$ 0,00";
 
   useEffect(() => {
-    // Simula busca de dados
-    setIsLoading(true);
-    setTimeout(() => {
-      setUserName("Carina");
-      setBalance("R$ 5.109,38");
-      setTotalEntries("R$ 2.000,00");
-      setTotalExits("R$ 765,44");
-      setIsLoading(false);
-    }, 1000);
-
     // Data atual
     const weekDays = [
       "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira",
@@ -61,6 +55,7 @@ export function Dashboard({
   }
 
   function handleRefresh() {
+    refresh?.();
     onRefresh?.();
   }
 

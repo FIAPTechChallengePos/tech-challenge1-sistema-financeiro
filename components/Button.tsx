@@ -26,6 +26,7 @@ export function Button({
   iconRight,
   loading = false,
   fullWidth = false,
+  className: classNameProp,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
   'aria-expanded': ariaExpanded,
@@ -61,16 +62,24 @@ export function Button({
 
   const widthClasses = fullWidth ? "w-full" : "";
 
+  const mergedClassName = [
+    "group rounded-lg font-lato font-semibold transition-colors duration-300",
+    "flex items-center justify-center gap-2",
+    themeClasses,
+    sizeClasses,
+    widthClasses,
+    accessibilityClasses,
+    disabled || loading ? "bg-sky-200 cursor-not-allowed !text-gray-500" : "",
+    loading ? "cursor-wait" : "",
+    classNameProp ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <button
       disabled={disabled || loading}
-      className={`
-        group rounded-lg font-lato font-semibold transition-colors duration-300 
-        flex items-center justify-center gap-2
-        ${themeClasses} ${sizeClasses} ${widthClasses} ${accessibilityClasses}
-        ${disabled || loading ? "bg-sky-200 cursor-not-allowed !text-gray-500" : ""}
-        ${loading ? "cursor-wait" : ""}
-      `}
+      className={mergedClassName}
       aria-label={ariaLabel || label}
       aria-describedby={ariaDescribedBy}
       aria-expanded={ariaExpanded}

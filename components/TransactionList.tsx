@@ -3,15 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "./Button";
 import { Text } from "./Text";
+import { useTransactionsContext } from "../src/modules/transactions";
+import { useDebouncedValue } from "../src/shared/hooks/useDebounce";
+import type { Transaction } from "../src/domain/entities/transaction.entity";
 
-export interface Transaction {
-  id: number;
-  descricao: string;
-  valor: number;
-  tipo?: 'credito' | 'debito';
-  categoria?: string;
-  data?: string;
-}
+const SEARCH_DEBOUNCE_MS = 280;
 
 interface TransactionListProps {
   transactions?: Transaction[];
@@ -20,93 +16,73 @@ interface TransactionListProps {
   onTransactionClick?: (transaction: Transaction) => void;
   showSearch?: boolean;
   showPagination?: boolean;
-  'aria-label'?: string;
-  'aria-describedby'?: string;
+  "aria-label"?: string;
+  "aria-describedby"?: string;
   role?: string;
   tabIndex?: number;
   className?: string;
 }
 
-const mockTransaction: Transaction[] = [
-  { id: 1, descricao: "Aluguel", valor: 1200, tipo: 'debito', categoria: 'Moradia', data: '2024-01-15' },
-  { id: 2, descricao: "Mercado", valor: 450.75, tipo: 'debito', categoria: 'Alimentação', data: '2024-01-14' },
-  { id: 3, descricao: "Salário", valor: 5000, tipo: 'credito', categoria: 'Salário', data: '2024-01-10' },
-  { id: 4, descricao: "Transporte", valor: 200, tipo: 'debito', categoria: 'Transporte', data: '2024-01-13' },
-  { id: 5, descricao: "Luz", valor: 150, tipo: 'debito', categoria: 'Moradia', data: '2024-01-12' },
-  { id: 6, descricao: "Internet", valor: 100, tipo: 'debito', categoria: 'Moradia', data: '2024-01-11' },
-  { id: 7, descricao: "Água", valor: 80, tipo: 'debito', categoria: 'Moradia', data: '2024-01-10' },
-  { id: 8, descricao: "Restaurante", valor: 250, tipo: 'debito', categoria: 'Alimentação', data: '2024-01-09' },
-  { id: 9, descricao: "Farmácia", valor: 90, tipo: 'debito', categoria: 'Saúde', data: '2024-01-08' },
-  { id: 10, descricao: "Cinema", valor: 60, tipo: 'debito', categoria: 'Lazer', data: '2024-01-07' },
-  { id: 11, descricao: "Show do BTS", valor: 2500, tipo: 'debito', categoria: 'Lazer', data: '2024-01-06' },
-  { id: 12, descricao: "Freelance", valor: 800, tipo: 'credito', categoria: 'Salário', data: '2024-01-05' },
-  { id: 13, descricao: "Gasolina", valor: 120, tipo: 'debito', categoria: 'Transporte', data: '2024-01-04' },
-  { id: 14, descricao: "Livros", valor: 180, tipo: 'debito', categoria: 'Educação', data: '2024-01-03' },
-  { id: 15, descricao: "Investimento", valor: 1000, tipo: 'debito', categoria: 'Investimento', data: '2024-01-02' },
-];
-
 const DEFAULT_PAGE_SIZE = 5;
 
 export function TransactionList({
-  transactions = mockTransaction,
+  transactions: transactionsProp,
   pageSize = DEFAULT_PAGE_SIZE,
   onLoadMore,
   onTransactionClick,
   showSearch = true,
   showPagination = true,
-  'aria-label': ariaLabel,
-  'aria-describedby': ariaDescribedBy,
+  "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
   role,
   tabIndex,
   ...props
 }: TransactionListProps) {
+  const ctx = useTransactionsContext();
+  const transactions = transactionsProp ?? ctx.filteredTransactions;
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<'data' | 'valor' | 'descricao'>('data');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [filterType, setFilterType] = useState<'todos' | 'credito' | 'debito'>('todos');
+  const [sortBy, setSortBy] = useState<"data" | "valor" | "descricao">("data");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [filterType, setFilterType] = useState<"todos" | "credito" | "debito">("todos");
   const [isLoading, setIsLoading] = useState(false);
-  
+
+  const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  // Função para filtrar e ordenar transações
+  // Filtrar e ordenar (domínio: description, amount, type, date)
   const getFilteredAndSortedTransactions = () => {
     const filtered = transactions.filter((tx) => {
-      const matchesSearch = tx.descricao.toLowerCase().includes(search.toLowerCase()) ||
-                           tx.categoria?.toLowerCase().includes(search.toLowerCase());
-      const matchesType = filterType === 'todos' || tx.tipo === filterType;
+      const matchesSearch =
+        tx.description.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        tx.category?.toLowerCase().includes(debouncedSearch.toLowerCase());
+      const matchesType = filterType === "todos" || tx.type === filterType;
       return matchesSearch && matchesType;
     });
 
-    // Ordenação
     filtered.sort((a, b) => {
-      let aValue: any, bValue: any;  
-      
+      let aValue: string | number | Date, bValue: string | number | Date;
       switch (sortBy) {
-        case 'data':
-          aValue = new Date(a.data || '');
-          bValue = new Date(b.data || '');
+        case "data":
+          aValue = new Date(a.date || "");
+          bValue = new Date(b.date || "");
           break;
-        case 'valor':
-          aValue = a.valor;
-          bValue = b.valor;
+        case "valor":
+          aValue = a.amount;
+          bValue = b.amount;
           break;
-        case 'descricao':
-          aValue = a.descricao.toLowerCase();
-          bValue = b.descricao.toLowerCase();
+        case "descricao":
+          aValue = a.description.toLowerCase();
+          bValue = b.description.toLowerCase();
           break;
         default:
           return 0;
       }
-
-      if (sortOrder === 'asc') {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
-      }
+      if (sortOrder === "asc") return aValue > bValue ? 1 : -1;
+      return aValue < bValue ? 1 : -1;
     });
-
     return filtered;
   };
 
@@ -150,7 +126,6 @@ export function TransactionList({
     setVisibleCount(pageSize);
   };
 
-  // Função para clicar em uma transação
   const handleTransactionClick = (transaction: Transaction) => {
     onTransactionClick?.(transaction);
   };
@@ -246,15 +221,13 @@ export function TransactionList({
             {(['todos', 'credito', 'debito'] as const).map((type) => (
               <Button
                 key={type}
-                label={type}
+                label={type === 'todos' ? 'Todos' : type === 'credito' ? 'Créditos' : 'Débitos'}
                 theme={filterType === type ? 'primary' : 'outline-sky'}
                 size="small"
                 onClick={() => handleFilterType(type)}
                 aria-pressed={filterType === type}
                 aria-label={`Filtrar por ${type === 'todos' ? 'todos os tipos' : type === 'credito' ? 'créditos' : 'débitos'}`}
-              >
-                {type === 'todos' ? 'Todos' : type === 'credito' ? 'Créditos' : 'Débitos'}
-              </Button>
+              />
             ))}
           </div>
 
@@ -266,20 +239,16 @@ export function TransactionList({
             {(['data', 'valor', 'descricao'] as const).map((field) => (
               <Button
                 key={field}
-                label={field}
+                label={
+                  (field === 'data' ? 'Data' : field === 'valor' ? 'Valor' : 'Nome') +
+                  (sortBy === field ? (sortOrder === 'asc' ? ' ↑' : ' ↓') : '')
+                }
                 theme={sortBy === field ? 'primary' : 'outline-sky'}
                 size="small"
                 onClick={() => handleSort(field)}
                 aria-pressed={sortBy === field}
-                aria-label={`Ordenar por ${field === 'data' ? 'data' : field === 'valor' ? 'valor' : 'descrição'}`}
-              >
-                {field === 'data' ? 'Data' : field === 'valor' ? 'Valor' : 'Nome'}
-                {sortBy === field && (
-                  <span className="ml-1" aria-label={`Ordem ${sortOrder === 'asc' ? 'crescente' : 'decrescente'}`}>
-                    {sortOrder === 'asc' ? '↑' : '↓'}
-                  </span>
-                )}
-              </Button>
+                aria-label={`Ordenar por ${field === 'data' ? 'data' : field === 'valor' ? 'valor' : 'descrição'}${sortBy === field ? `, ordem ${sortOrder === 'asc' ? 'crescente' : 'decrescente'}` : ''}`}
+              />
             ))}
           </div>
         </div>
@@ -298,58 +267,59 @@ export function TransactionList({
         role="list"
         aria-label="Lista de transações"
       >
-        {visibleTransactions.map((tx, idx) => (
-          <li 
-            key={`${tx.id}-${idx}`}
+        {visibleTransactions.map((tx) => (
+          <li
+            key={tx.id}
             data-transaction-item
             className={`
               border border-gray-200 dark:border-gray-700 p-4 rounded-lg shadow-sm
               hover:shadow-md transition-shadow duration-200
               cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500
               dark:focus:ring-blue-violet-500
-              ${tx.tipo === 'credito' ? 'bg-green-50 dark:bg-green-900/20' : 'bg-white dark:bg-gray-800'}
+              ${tx.type === "credito" || tx.type === "emprestimo" ? "bg-green-50 dark:bg-green-900/20" : "bg-white dark:bg-gray-800"}
             `}
             onClick={() => handleTransactionClick(tx)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 handleTransactionClick(tx);
               }
             }}
             tabIndex={0}
             role="listitem"
-            aria-label={`Transação: ${tx.descricao}, valor ${formatCurrency(tx.valor)}`}
+            aria-label={`Transação: ${tx.description}, valor ${formatCurrency(tx.amount)}`}
           >
             <div className="flex justify-between items-start">
               <div className="flex-1">
-                <Text 
-                  variant="text-regular" 
+                <Text
+                  variant="text-regular"
                   color="text-gray-900 dark:text-white"
                   className="mb-1"
                 >
-                  {tx.descricao}
+                  {tx.description}
                 </Text>
                 <div className="flex gap-4 text-sm text-gray-600 dark:text-gray-400">
-                  {tx.categoria && (
+                  {tx.category && (
                     <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs">
-                      {tx.categoria}
+                      {tx.category}
                     </span>
                   )}
-                  {tx.data && (
-                    <span>{formatDate(tx.data)}</span>
+                  {tx.date && (
+                    <span>{formatDate(typeof tx.date === "string" ? tx.date : tx.date.toISOString())}</span>
                   )}
                 </div>
               </div>
               <div className="text-right">
-                <Text 
-                  variant="text-regular" 
-                  color={tx.tipo === 'credito' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}
+                <Text
+                  variant="text-regular"
+                  color={tx.type === "credito" || tx.type === "emprestimo" ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}
                   className="font-semibold"
                 >
-                  {tx.tipo === 'credito' ? '+' : '-'}{formatCurrency(tx.valor)}
+                  {tx.type === "credito" || tx.type === "emprestimo" ? "+" : "-"}
+                  {formatCurrency(tx.amount)}
                 </Text>
                 <div className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                  {tx.tipo === 'credito' ? 'Crédito' : 'Débito'}
+                  {tx.type === "credito" ? "Crédito" : tx.type === "emprestimo" ? "Empréstimo" : "Débito"}
                 </div>
               </div>
             </div>
@@ -367,12 +337,11 @@ export function TransactionList({
             <Button
               theme="ghost-sky"
               size="small"
+              label="Limpar busca"
               onClick={clearSearch}
               className="mt-2"
               aria-label="Limpar busca e mostrar todas as transações"
-            >
-              Limpar busca
-            </Button>
+            />
           )}
         </div>
       )}
@@ -388,9 +357,7 @@ export function TransactionList({
             loading={isLoading}
             disabled={isLoading}
             aria-label="Carregar mais transações"
-          >
-            {isLoading ? 'Carregando...' : 'Carregar mais'}
-          </Button>
+          />
         </div>
       )}
 
@@ -400,11 +367,10 @@ export function TransactionList({
           <Button
             theme="ghost-sky"
             size="small"
+            label="↑ Voltar ao topo"
             onClick={scrollToTop}
             aria-label="Voltar ao topo da lista"
-          >
-            ↑ Voltar ao topo
-          </Button>
+          />
         </div>
       )}
     </div>

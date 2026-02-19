@@ -2,6 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tema escuro - tipografia e base */
+@layer base {
+  .dark {
+    color-scheme: dark;
+  }
+
+  .dark body {
+    @apply bg-gray-900 text-gray-100 antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+    @apply text-white font-semibold;
+  }
+
+  .dark p {
+    @apply text-gray-200;
+  }
+
+  .dark input, .dark select {
+    @apply text-gray-100 placeholder:text-gray-500;
+  }
+
+  .dark label {
+    @apply text-gray-300;
+  }
+
+  .dark a {
+    @apply text-sky-300 hover:text-sky-200;
+  }
+}
+
 /* Estilos de acessibilidade */
 @layer base {
   /* Configurações de movimento reduzido */

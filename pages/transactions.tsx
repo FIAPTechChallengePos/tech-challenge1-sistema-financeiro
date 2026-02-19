@@ -1,10 +1,11 @@
 import { GetStaticProps } from 'next';
 import Head from 'next/head';
-import { Layout } from '../components/Layout';
+import { LazyLayout as Layout } from '../components/lazy';
+import { Header } from '../components/Header';
 import { ThemeToggle } from '../components/ThemeToggle';
 import Link from 'next/link';
-import { TransactionForm } from '../components/TransactionForm';
-import { TransactionList } from '../components/TransactionList';
+import { LazyTransactionForm as TransactionForm } from '../components/lazy';
+import { LazyTransactionList as TransactionList } from '../components/lazy';
 
 
 interface TransactionsPageProps {
@@ -60,34 +61,27 @@ export default function TransactionsPage({ transactions, categories, lastUpdated
       </Head>
 
       <Layout variant="default" spacing="medium">
-        {/* Cabeçalho */}
-        <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center py-4">
-              <div className="flex items-center space-x-4">
-                <Link 
-                  href="/" 
-                  className="text-sky-500 hover:text-sky-600 dark:text-blue-violet-400 dark:hover:text-blue-violet-300"
-                  aria-label="Voltar para página inicial"
-                >
-                  ← Voltar
-                </Link>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                  Transações
-                </h1>
-              </div>
-              <ThemeToggle />
-            </div>
-          </div>
-        </header>
+        <Header
+          title="Transações"
+          leftContent={
+            <Link
+              href="/"
+              className="text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 text-sm sm:text-base font-medium px-2 py-1 rounded hover:bg-sky-100 dark:hover:bg-gray-700 transition-colors shrink-0"
+              aria-label="Voltar para página inicial"
+            >
+              ← Voltar
+            </Link>
+          }
+          rightContent={<ThemeToggle />}
+        />
 
         {/* Conteúdo principal */}
         <main className="flex-1 bg-gray-50 dark:bg-gray-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Formulário de nova transação */}
-              <div className="lg:col-span-1">
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 sticky top-8">
+              <div className="lg:col-span-1 min-w-0">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 sticky top-8">
                   <TransactionForm
                     onSubmit={handleTransactionSubmit}
                     isLoading={false}
@@ -102,7 +96,6 @@ export default function TransactionsPage({ transactions, categories, lastUpdated
               <div className="lg:col-span-2">
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
                   <TransactionList
-                    transactions={transactions}
                     onTransactionClick={handleTransactionClick}
                     onLoadMore={handleLoadMore}
                     showSearch={true}

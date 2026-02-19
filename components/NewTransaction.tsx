@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import { CreateTransactionData } from "../src/types/transaction";
+import type { CreateTransactionData } from "../src/domain/entities/transaction.entity";
 import Image from "next/image";
 import { Button } from "./Button";
-// import { Text } from "./Text";
-// import { Input } from "./Input";
+import { useTransactionsContext } from "../src/modules/transactions";
 
 interface NewTransactionProps {
   onAddTransaction?: (data: CreateTransactionData) => Promise<void>;
@@ -16,7 +15,10 @@ const transactionOptions = [
   { display: "Empréstimo/Financiamento", value: "emprestimo" },
 ];
 
-export function NewTransaction( {onAddTransaction}: NewTransactionProps) {
+export function NewTransaction({ onAddTransaction: onAddTransactionProp }: NewTransactionProps) {
+  const ctx = useTransactionsContext();
+  const onAddTransaction = onAddTransactionProp ?? ctx.addTransaction;
+
   const [type, setType] = useState<TransactionType>("credito");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -97,7 +99,7 @@ export function NewTransaction( {onAddTransaction}: NewTransactionProps) {
               <select
                 value={type}
                 onChange={handleTypeChange}
-                className="w-full p-4 rounded-md border border-sky-500 text-sky-500 font-lato font-medium"
+                className="w-full max-w-[360px] p-4 rounded-md border border-sky-500 text-sky-500 font-lato font-medium"
               >
                 {transactionOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -146,19 +148,22 @@ export function NewTransaction( {onAddTransaction}: NewTransactionProps) {
             {/* Botão */}
             <Button
               type="submit"
-              className="w-full max-w-full sm:max-w-[360px] bg-sky-500 text-white font-bold py-3 rounded-md mt-2"
-            >
-              Concluir Transação
-            </Button>
+              theme="primary"
+              size="medium"
+              fullWidth={true}
+              label="Concluir Transação"
+              className="max-w-full sm:max-w-[360px] mt-2"
+              aria-label="Concluir transação"
+            />
           </div>
         </div>
-        {/* Imagem ilustrativa */}
-        <div className="w-full md:w-1/2 pl-4 mt-[20px] flex justify-center">
+        <div className="w-full md:w-1/2 flex items-center justify-center mt-6 md:mt-0">
           <Image
             src="/banner2.svg"
-            sizes="( max-width: 768px ) 100vw, 50vw"
-            alt="Ilustração de Transação"
-            className="max-w-full h-auto"
+            alt=""
+            width={400}
+            height={300}
+            className="object-contain max-w-full h-auto"
           />
         </div>
       </form>
