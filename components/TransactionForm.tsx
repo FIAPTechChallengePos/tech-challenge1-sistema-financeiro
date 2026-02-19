@@ -522,25 +522,25 @@ export function TransactionForm({
       )}
 
       {/* Botões de ação */}
-      <div className="flex gap-4 pt-4">
+      <div className="flex flex-wrap gap-2 sm:gap-3 pt-4">
         <Button
           type="submit"
           theme="primary"
-          size="large"
+          size="medium"
           label={submitLabel}
           loading={isSubmitting || isLoading}
           disabled={isSubmitting || isLoading}
-          fullWidth={true}
+          className="flex-1 min-w-[100px]"
           aria-label="Salvar nova transação"
         />
         <Button
           type="button"
           theme="outline-sky"
-          size="large"
+          size="medium"
           label={cancelLabel}
           onClick={handleCancel}
           disabled={isSubmitting || isLoading}
-          fullWidth={true}
+          className="flex-1 min-w-[100px]"
           aria-label="Cancelar criação de transação"
         />
       </div>

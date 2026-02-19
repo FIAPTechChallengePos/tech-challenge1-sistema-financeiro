@@ -29,7 +29,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             )
           }
         />
-        <span className="text-sm text-white">
+        <span className="text-sm text-gray-800 dark:text-gray-100">
           {theme.mode === 'light' ? 'Claro' : 'Escuro'}
         </span>
       </div>
@@ -46,7 +46,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             </svg>
           }
         />
-        <span className="text-sm text-white">
+        <span className="text-sm text-gray-800 dark:text-gray-100">
           Contraste: {theme.contrast === 'normal' ? 'Normal' : theme.contrast === 'high' ? 'Alto' : 'Baixo'}
         </span>
       </div>

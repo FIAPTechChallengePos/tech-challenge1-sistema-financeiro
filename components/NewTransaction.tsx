@@ -99,7 +99,7 @@ export function NewTransaction({ onAddTransaction: onAddTransactionProp }: NewTr
               <select
                 value={type}
                 onChange={handleTypeChange}
-                className="w-full p-4 rounded-md border border-sky-500 text-sky-500 font-lato font-medium"
+                className="w-full max-w-[360px] p-4 rounded-md border border-sky-500 text-sky-500 font-lato font-medium"
               >
                 {transactionOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -149,22 +149,21 @@ export function NewTransaction({ onAddTransaction: onAddTransactionProp }: NewTr
             <Button
               type="submit"
               theme="primary"
-              size="large"
-              fullWidth
+              size="medium"
+              fullWidth={true}
               label="Concluir Transação"
               className="max-w-full sm:max-w-[360px] mt-2"
+              aria-label="Concluir transação"
             />
           </div>
         </div>
-        {/* Imagem ilustrativa */}
-        <div className="w-full md:w-1/2 pl-4 mt-[20px] flex justify-center">
+        <div className="w-full md:w-1/2 flex items-center justify-center mt-6 md:mt-0">
           <Image
             src="/banner2.svg"
-            alt="Ilustração de Transação"
+            alt=""
             width={400}
             height={300}
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="max-w-full h-auto"
+            className="object-contain max-w-full h-auto"
           />
         </div>
       </form>

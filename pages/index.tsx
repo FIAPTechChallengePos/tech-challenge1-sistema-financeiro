@@ -2,6 +2,7 @@ import { GetStaticProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
 import { LazyLayout as Layout } from '../components/lazy';
+import { Header } from '../components/Header';
 import { ThemeToggle, AccessibilitySettings } from '../components/ThemeToggle';
 import { LazyDashboard as Dashboard } from '../components/lazy';
 import { LazyTransactionForm as TransactionForm } from '../components/lazy';
@@ -88,25 +89,22 @@ export default function HomePage({ transactions, categories, lastUpdated }: Home
       </Head>
 
       <Layout variant="default" spacing="medium">
-        {/* Cabeçalho */}
-        <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center py-4">
-              <div className="flex items-center">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                  Sistema Financeiro
-                </h1>
-              </div>
-              <div className="flex items-center space-x-4">
-                <Link href={routes.login} className="text-sky-600 hover:text-sky-700 dark:text-sky-400 font-medium">
-                  Entrar
-                </Link>
-                <ThemeToggle />
-                <AccessibilitySettings className="hidden md:block" />
-              </div>
-            </div>
-          </div>
-        </header>
+        <Header
+          title="Sistema Financeiro"
+          rightContent={
+            <>
+              <Link
+                href={routes.login}
+                className="text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 font-medium text-sm sm:text-base px-2 py-1 rounded hover:bg-sky-100 dark:hover:bg-gray-700 transition-colors"
+                aria-label="Fazer login"
+              >
+                Entrar
+              </Link>
+              <ThemeToggle />
+              <AccessibilitySettings className="hidden md:block" />
+            </>
+          }
+        />
 
         {/* Conteúdo principal */}
         <main className="flex-1 bg-gray-50 dark:bg-gray-900">
