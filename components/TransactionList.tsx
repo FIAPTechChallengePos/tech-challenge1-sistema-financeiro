@@ -221,15 +221,13 @@ export function TransactionList({
             {(['todos', 'credito', 'debito'] as const).map((type) => (
               <Button
                 key={type}
-                label={type}
+                label={type === 'todos' ? 'Todos' : type === 'credito' ? 'Créditos' : 'Débitos'}
                 theme={filterType === type ? 'primary' : 'outline-sky'}
                 size="small"
                 onClick={() => handleFilterType(type)}
                 aria-pressed={filterType === type}
                 aria-label={`Filtrar por ${type === 'todos' ? 'todos os tipos' : type === 'credito' ? 'créditos' : 'débitos'}`}
-              >
-                {type === 'todos' ? 'Todos' : type === 'credito' ? 'Créditos' : 'Débitos'}
-              </Button>
+              />
             ))}
           </div>
 
@@ -241,20 +239,16 @@ export function TransactionList({
             {(['data', 'valor', 'descricao'] as const).map((field) => (
               <Button
                 key={field}
-                label={field}
+                label={
+                  (field === 'data' ? 'Data' : field === 'valor' ? 'Valor' : 'Nome') +
+                  (sortBy === field ? (sortOrder === 'asc' ? ' ↑' : ' ↓') : '')
+                }
                 theme={sortBy === field ? 'primary' : 'outline-sky'}
                 size="small"
                 onClick={() => handleSort(field)}
                 aria-pressed={sortBy === field}
-                aria-label={`Ordenar por ${field === 'data' ? 'data' : field === 'valor' ? 'valor' : 'descrição'}`}
-              >
-                {field === 'data' ? 'Data' : field === 'valor' ? 'Valor' : 'Nome'}
-                {sortBy === field && (
-                  <span className="ml-1" aria-label={`Ordem ${sortOrder === 'asc' ? 'crescente' : 'decrescente'}`}>
-                    {sortOrder === 'asc' ? '↑' : '↓'}
-                  </span>
-                )}
-              </Button>
+                aria-label={`Ordenar por ${field === 'data' ? 'data' : field === 'valor' ? 'valor' : 'descrição'}${sortBy === field ? `, ordem ${sortOrder === 'asc' ? 'crescente' : 'decrescente'}` : ''}`}
+              />
             ))}
           </div>
         </div>
@@ -343,12 +337,11 @@ export function TransactionList({
             <Button
               theme="ghost-sky"
               size="small"
+              label="Limpar busca"
               onClick={clearSearch}
               className="mt-2"
               aria-label="Limpar busca e mostrar todas as transações"
-            >
-              Limpar busca
-            </Button>
+            />
           )}
         </div>
       )}
@@ -364,9 +357,7 @@ export function TransactionList({
             loading={isLoading}
             disabled={isLoading}
             aria-label="Carregar mais transações"
-          >
-            {isLoading ? 'Carregando...' : 'Carregar mais'}
-          </Button>
+          />
         </div>
       )}
 
@@ -376,11 +367,10 @@ export function TransactionList({
           <Button
             theme="ghost-sky"
             size="small"
+            label="↑ Voltar ao topo"
             onClick={scrollToTop}
             aria-label="Voltar ao topo da lista"
-          >
-            ↑ Voltar ao topo
-          </Button>
+          />
         </div>
       )}
     </div>

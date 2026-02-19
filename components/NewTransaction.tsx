@@ -148,10 +148,12 @@ export function NewTransaction({ onAddTransaction: onAddTransactionProp }: NewTr
             {/* Botão */}
             <Button
               type="submit"
-              className="w-full max-w-full sm:max-w-[360px] bg-sky-500 text-white font-bold py-3 rounded-md mt-2"
-            >
-              Concluir Transação
-            </Button>
+              theme="primary"
+              size="large"
+              fullWidth
+              label="Concluir Transação"
+              className="max-w-full sm:max-w-[360px] mt-2"
+            />
           </div>
         </div>
         {/* Imagem ilustrativa */}
