@@ -4,7 +4,10 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { useTransactionsContext } from "../src/modules/transactions";
+import { useDebouncedValue } from "../src/shared/hooks/useDebounce";
 import type { Transaction } from "../src/domain/entities/transaction.entity";
+
+const SEARCH_DEBOUNCE_MS = 280;
 
 interface TransactionListProps {
   transactions?: Transaction[];
@@ -41,9 +44,11 @@ export function TransactionList({
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"data" | "valor" | "descricao">("data");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
-  const [filterType, setFilterType] = useState<'todos' | 'credito' | 'debito'>('todos');
+  const [filterType, setFilterType] = useState<"todos" | "credito" | "debito">("todos");
   const [isLoading, setIsLoading] = useState(false);
-  
+
+  const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -51,8 +56,8 @@ export function TransactionList({
   const getFilteredAndSortedTransactions = () => {
     const filtered = transactions.filter((tx) => {
       const matchesSearch =
-        tx.description.toLowerCase().includes(search.toLowerCase()) ||
-        tx.category?.toLowerCase().includes(search.toLowerCase());
+        tx.description.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        tx.category?.toLowerCase().includes(debouncedSearch.toLowerCase());
       const matchesType = filterType === "todos" || tx.type === filterType;
       return matchesSearch && matchesType;
     });
