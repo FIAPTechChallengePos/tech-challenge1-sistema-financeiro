@@ -1,7 +1,7 @@
-import { Layout } from "../components/Layout";
-import { Dashboard } from "../components/Dashboard";
-import { Statement } from "../components/Statement";
-import { NewTransaction } from "../components/NewTransaction";
+import { LazyLayout as Layout } from "../components/lazy";
+import { LazyDashboard as Dashboard } from "../components/lazy";
+import { LazyStatement as Statement } from "../components/lazy";
+import { LazyNewTransaction as NewTransaction } from "../components/lazy";
 import routes from "../lib/routes";
 import Link from "next/link";
 

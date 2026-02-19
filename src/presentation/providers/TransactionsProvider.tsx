@@ -1,6 +1,5 @@
 /**
  * Camada de Apresentação - Provider de transações
- * Inclui: cache (stale-while-revalidate), deduplicação de requisições e atualizações otimistas.
  */
 
 "use client";

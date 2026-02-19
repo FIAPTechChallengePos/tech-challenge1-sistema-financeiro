@@ -1,10 +1,10 @@
 import { GetStaticProps } from 'next';
 import Head from 'next/head';
-import { Layout } from '../components/Layout';
+import { LazyLayout as Layout } from '../components/lazy';
 import { ThemeToggle, AccessibilitySettings } from '../components/ThemeToggle';
-import { Dashboard } from '../components/Dashboard';
-import { TransactionForm } from '../components/TransactionForm';
-import { TransactionList } from '../components/TransactionList';
+import { LazyDashboard as Dashboard } from '../components/lazy';
+import { LazyTransactionForm as TransactionForm } from '../components/lazy';
+import { LazyTransactionList as TransactionList } from '../components/lazy';
 
 interface HomePageProps {
   transactions: any[];  
